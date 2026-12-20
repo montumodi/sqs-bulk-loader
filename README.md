@@ -50,6 +50,8 @@ This runs ESLint and then the test suite, which must keep 100% code coverage. De
 
 This runs the library against [AWS Emulator](https://github.com/aws/aws-emulator), AWS's open-source local emulator of the AWS APIs, to check real SQS behaviour such as `BatchRequestTooLong`, per-message `Failed` entries and FIFO ordering. It needs Docker or Podman and `curl`. The script builds the emulator image from [integration-test/Dockerfile](integration-test/Dockerfile) the first time (set `REBUILD_EMULATOR=1` to pick up a newer emulator), starts it with telemetry off, runs the tests with its throwaway credentials, and stops it. CI runs these tests on every push and pull request.
 
+The `premajor`, `preminor`, and `prepatch` release hooks run both `npm test` and `npm run test:integration`. Make sure Docker or Podman is available before running `npm run minor`, `npm run major`, or `npm run patch`. The GitHub publish workflow also requires both unit and integration test jobs to pass before publishing.
+
 ### Getting started
 
 Basic syntax is:

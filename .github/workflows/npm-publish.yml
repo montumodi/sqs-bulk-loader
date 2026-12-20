@@ -22,8 +22,21 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm ci
       - run: npm test
+  integration:
+    runs-on: ubuntu-latest
+    name: Integration (AWS Emulator)
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:integration
   publish-npm:
-    needs: build
+    needs: [build, integration]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
