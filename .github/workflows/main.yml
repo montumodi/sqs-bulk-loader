@@ -13,17 +13,17 @@ jobs:
   publish-npm:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v1
+      - uses: actions/checkout@v7
         with:
-          persist-credentials: false # otherwise, the token used is the GITHUB_TOKEN, instead of your personal token
-          fetch-depth: 0 # otherwise, you will failed to push refs to dest repo:  
-      - uses: actions/setup-node@v1
+          persist-credentials: false
+      - uses: actions/setup-node@v7
         with:
-          node-version: 18
+          node-version: 22
           registry-url: https://registry.npmjs.org/
-      - run: npm update
-      - run: npm install
+      - run: npm ci
       - run: npm test
-      - run: npm publish --otp ${{github.event.inputs.npm_otp}}
+      # Inputs are passed via env, never interpolated into the script, to prevent shell injection.
+      - run: npm publish --otp "$NPM_OTP"
         env:
-          NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN}} 
+          NPM_OTP: ${{ github.event.inputs.npm_otp }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
