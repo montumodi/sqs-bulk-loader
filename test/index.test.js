@@ -1,3 +1,5 @@
+"use strict";
+
 const {describe, it} = exports.lab = require("@hapi/lab").script();
 const {expect} = require("@hapi/code");
 const getSqsBulkLoader = require("../src/index");

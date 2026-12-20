@@ -4,16 +4,15 @@
   "description": "A set of functions to help sending bulk messages in sequence or parallel to AWS SQS",
   "main": "src/index.js",
   "scripts": {
-    "pretest": "eslint --cache \"src/**/*.js\" \"test/**/*.js\"",
-    "coveralls": "cat ./coverage/lcov.info | node ./node_modules/coveralls/bin/coveralls.js && rm -rf ./coverage",
+    "pretest": "eslint --cache \"src/**/*.js\" \"test/**/*.js\" \"integration-test/**/*.js\" eslint.config.js",
     "test": "./node_modules/@hapi/lab/bin/lab -I 'awslambda,__rewriteRelativeImportExtension,__extends,__assign,__rest,__addDisposableResource,__disposeResources,__decorate,__param,__esDecorate,__runInitializers,__propKey,__setFunctionName,__metadata,__awaiter,__generator,__exportStar,__createBinding,__values,__read,__spread,__spreadArrays,__spreadArray,__await,__asyncGenerator,__asyncDelegator,__asyncValues,__makeTemplateObject,__importStar,__importDefault,__classPrivateFieldGet,__classPrivateFieldSet,__classPrivateFieldIn' ./test/ -v -S --assert @hapi/code --threshold 100 -p 1",
+    "test:integration": "sh integration-test/run.sh",
     "lint": "./node_modules/.bin/eslint ./src --fix",
-    "travis": "npm run test",
-    "premajor": "npm run test",
+    "premajor": "npm test && npm run test:integration",
     "major": "npm version major -m \"published to npm as v%s\" && git push --follow-tags && npm publish",
-    "preminor": "npm run test",
+    "preminor": "npm test && npm run test:integration",
     "minor": "npm version minor -m \"published to npm as v%s\" && git push --follow-tags && npm publish",
-    "prepatch": "npm run test",
+    "prepatch": "npm test && npm run test:integration",
     "patch": "npm version patch -m \"published to npm as v%s\" && git push --follow-tags && npm publish"
   },
   "repository": {
@@ -36,7 +35,7 @@
     "send"
   ],
   "author": "Ashish Modi",
-  "license": "ISC",
+  "license": "MIT",
   "bugs": {
     "url": "https://github.com/montumodi/sqs-bulk-loader/issues"
   },
@@ -44,12 +43,11 @@
   "devDependencies": {
     "@aws-sdk/client-sqs": "^3.377.0",
     "@hapi/code": "^9.0.3",
-    "@hapi/lab": "^25.1.2",
-    "eslint": "^8.34.0",
-    "lodash": "^4.17.21"
-  },
-  "dependencies": {
-    "batch-promises": "0.0.3"
+    "@hapi/lab": "^26.0.1",
+    "@stylistic/eslint-plugin": "^6.1.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-n": "^18.6.0",
+    "globals": "^17.15.0"
   },
   "peerDependencies": {
     "@aws-sdk/client-sqs": "^3.0.0"

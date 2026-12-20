@@ -1,11 +1,9 @@
+"use strict";
+
 class MockSendMessageBatchCommand {
 
-  constructor(params) {
-    this.params_ = params;
-  }
-
-  get params() {
-    return this.params_;
+  constructor(input) {
+    this.input = input;
   }
 }
 

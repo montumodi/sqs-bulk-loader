@@ -7,51 +7,51 @@ on:
 
 jobs:
   build:
-      runs-on: ubuntu-latest
-      strategy:
-        matrix:
-          node: [ 18, 20, 22 ]
-      name: Node ${{ matrix.node }} sample
-      steps:
-        - uses: actions/checkout@v3
-        - name: Setup node
-          uses: actions/setup-node@v3
-          with:
-            node-version: ${{ matrix.node }}
-        - run: npm install
-        - run: npm test
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22, 24]
+    name: Node ${{ matrix.node }} sample
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Setup node
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - run: npm test
+  integration:
+    runs-on: ubuntu-latest
+    name: Integration (AWS Emulator)
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:integration
   publish-npm:
-    needs: build
+    needs: [build, integration]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v1
+      - uses: actions/checkout@v7
         with:
-          persist-credentials: false # otherwise, the token used is the GITHUB_TOKEN, instead of your personal token
-          fetch-depth: 0 # otherwise, you will failed to push refs to dest repo:  
-      - uses: actions/setup-node@v1
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 22
           registry-url: https://registry.npmjs.org/
-      - run: npm update
-      - run: npm install
-      - run: npm audit fix
+      - run: npm ci
       - run: npm test
       - run: git config --global user.email "montumodi@gmail.com"
       - run: git config --global user.name "Ashish Modi"
-      - run: git commit -m "Add changes" -a
-        env:	
-          GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
-      - name: Push changes
-        uses: ad-m/github-push-action@master
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          branch: ${{ github.ref }}
-      - run: npm version minor
-      - name: Push changes
-        uses: ad-m/github-push-action@master
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          branch: ${{ github.ref }}
+      - run: npm version minor -m "published to npm as v%s"
+      - run: git push origin "HEAD:${GITHUB_REF}" --follow-tags
       - run: npm publish
         env:
-          NODE_AUTH_TOKEN: ${{secrets.npm_token}} 
+          NODE_AUTH_TOKEN: ${{ secrets.npm_token }}
